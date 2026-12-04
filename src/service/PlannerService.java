@@ -104,6 +104,34 @@ public class PlannerService {
         }
         return removed;
     }
+    public Subject findSubjectByCode(String code) {
+        if (code == null || code.trim().isEmpty()) {
+            return null;
+        }
+        String targetCode = code.trim().toUpperCase();
+        for (Subject subject : data.getSubjects()) {
+            if (subject.getCode().equals(targetCode)) {
+                return subject;
+            }
+        }
+        return null;
+    }
+
+    public boolean updateModuleCompletion(String subjectCode, int moduleNumber, int completedTopics)
+            throws DataStorageException {
+        Subject subject = findSubjectByCode(subjectCode);
+        if (subject == null) {
+            return false;
+        }
+        for (model.SyllabusModule module : subject.getModules()) {
+            if (module.getModuleNumber() == moduleNumber) {
+                module.setCompletedTopics(completedTopics);
+                saveAll();
+                return true;
+            }
+        }
+        return false;
+    }
 
     public void saveAll() throws DataStorageException {
         storageService.save(data);
