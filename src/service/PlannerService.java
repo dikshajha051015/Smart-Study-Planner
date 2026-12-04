@@ -6,6 +6,7 @@ import java.util.List;
 import model.Priority;
 import model.StudyTask;
 import model.Subject;
+import model.SyllabusModule;
 import model.TaskStatus;
 
 public class PlannerService {
@@ -23,6 +24,19 @@ public class PlannerService {
 
     public List<StudyTask> getTasks() {
         return new ArrayList<>(data.getTasks());
+    }
+
+    public StudyTask findTaskById(String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            return null;
+        }
+        String targetId = taskId.trim();
+        for (StudyTask task : data.getTasks()) {
+            if (task.getId().equals(targetId)) {
+                return task;
+            }
+        }
+        return null;
     }
 
     public void addSubject(Subject subject) throws DataStorageException {
@@ -104,6 +118,7 @@ public class PlannerService {
         }
         return removed;
     }
+
     public Subject findSubjectByCode(String code) {
         if (code == null || code.trim().isEmpty()) {
             return null;
@@ -123,7 +138,7 @@ public class PlannerService {
         if (subject == null) {
             return false;
         }
-        for (model.SyllabusModule module : subject.getModules()) {
+        for (SyllabusModule module : subject.getModules()) {
             if (module.getModuleNumber() == moduleNumber) {
                 module.setCompletedTopics(completedTopics);
                 saveAll();
